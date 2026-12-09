@@ -77,7 +77,7 @@ fun AppNavigation() {
             composable("home") {
                 HomeScreen(
                     viewModel = viewModel,
-                    onProductClick = { /* Переход на детали (пока пусто) */ },
+                    onProductClick = { /* Переход на детали  */ },
                     onMenuClick = { scope.launch { drawerState.open() } }
                 )
             }
