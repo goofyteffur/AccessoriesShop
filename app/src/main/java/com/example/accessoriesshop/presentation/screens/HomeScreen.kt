@@ -23,12 +23,14 @@ import com.example.accessoriesshop.presentation.components.ProductCard
 fun HomeScreen(
     viewModel: ProductViewModel,
     onProductClick: (Product) -> Unit,
-    onMenuClick: () -> Unit // <--- ДОБАВИЛИ ПАРАМЕТР
+    onMenuClick: () -> Unit //
 ) {
     val products by viewModel.products.collectAsState()
 
     val configuration = LocalConfiguration.current
-    val columns = if (configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 4 else 2
+    val columns =
+        if (configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 4 else 2
+    val searchQuery by viewModel.searchQuery.collectAsState()
 
     Scaffold(
         topBar = {
@@ -42,18 +44,38 @@ fun HomeScreen(
             )
         }
     ) { paddingValues ->
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
-            modifier = Modifier.fillMaxSize().padding(paddingValues).padding(horizontal = 8.dp),
-            contentPadding = PaddingValues(bottom = 16.dp)
+        // Оборачиваем всё в Column, чтобы поиск был над сеткой
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
         ) {
-            items(products) { product ->
-                ProductCard(
-                    product = product,
-                    onFavoriteClick = { viewModel.toggleFavorite(product) },
-                    modifier = Modifier.clickable { onProductClick(product) }
-                )
+            // Поле поиска
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { viewModel.onSearchQueryChange(it) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                placeholder = { Text("Поиск аксессуара...") },
+                singleLine = true
+            )
+
+            // Сетка товаров
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columns),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                contentPadding = PaddingValues(bottom = 16.dp)
+            ) {
+                items(products) { product ->
+                    ProductCard(
+                        product = product,
+                        onFavoriteClick = { viewModel.toggleFavorite(product) },
+                        modifier = Modifier.clickable { onProductClick(product) }
+                    )
+                }
             }
+
         }
     }
 }

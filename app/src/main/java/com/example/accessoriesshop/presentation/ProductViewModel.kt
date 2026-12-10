@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.*
 
 class ProductViewModel(private val context: Context) : ViewModel() {
 
@@ -16,12 +17,32 @@ class ProductViewModel(private val context: Context) : ViewModel() {
 
     // Состояние списка товаров (для каталога)
     private val _products = MutableStateFlow<List<Product>>(emptyList())
-    val products: StateFlow<List<Product>> = _products.asStateFlow()
+
 
     // Состояние избранного (для отдельного экрана)
     private val _favorites = MutableStateFlow<List<Product>>(emptyList())
     val favorites: StateFlow<List<Product>> = _favorites.asStateFlow()
 
+    // Состояние поискового запроса
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    val products: StateFlow<List<Product>> = combine(_products, _searchQuery) { products, query ->
+        if (query.isBlank()) {
+            products
+        } else {
+            products.filter { it.title.contains(query, ignoreCase = true) }
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
+    // Функция обновления поиска
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+    }
     init {
         loadProducts()
         loadFavorites()
