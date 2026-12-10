@@ -35,7 +35,7 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Магазин аксессуаров") },
+                title = { Text("LuxeBags ") },
                 navigationIcon = { // <--- ДОБАВИЛИ КНОПКУ МЕНЮ
                     IconButton(onClick = onMenuClick) {
                         Icon(Icons.Default.Menu, contentDescription = "Меню")
@@ -57,7 +57,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 8.dp),
-                placeholder = { Text("Поиск аксессуара...") },
+                placeholder = { Text("Поиск товара...") },
                 singleLine = true
             )
 
