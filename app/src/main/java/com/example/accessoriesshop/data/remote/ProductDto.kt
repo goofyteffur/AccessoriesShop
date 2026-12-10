@@ -11,5 +11,6 @@ data class ProductDto(
     @Json(name = "title") val title: String,
     @Json(name = "price") val price: Double,
     @Json(name = "thumbnail") val imageUrl: String,
-    @Json(name = "category") val category: String
+    @Json(name = "category") val category: String,
+    @Json(name = "description") val description: String //описание товара
 )

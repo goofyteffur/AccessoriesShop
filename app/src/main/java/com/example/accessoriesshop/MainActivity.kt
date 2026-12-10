@@ -20,6 +20,7 @@ import com.example.accessoriesshop.presentation.ProductViewModel
 import com.example.accessoriesshop.presentation.screens.FavoritesScreen
 import com.example.accessoriesshop.presentation.screens.HomeScreen
 import kotlinx.coroutines.launch
+import com.example.accessoriesshop.presentation.screens.DetailScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,12 +73,16 @@ fun AppNavigation() {
                 )
             }
         }
-    ) {
+    )
+    {
         NavHost(navController = navController, startDestination = "home") {
             composable("home") {
                 HomeScreen(
                     viewModel = viewModel,
-                    onProductClick = { /* Переход на детали  */ },
+                    onProductClick = { product ->
+                        // Переход на экран деталей с передачей ID товара
+                        navController.navigate("detail/${product.id}")
+                    },
                     onMenuClick = { scope.launch { drawerState.open() } }
                 )
             }
@@ -85,6 +90,14 @@ fun AppNavigation() {
                 FavoritesScreen(
                     viewModel = viewModel,
                     onMenuClick = { scope.launch { drawerState.open() } }
+                )
+            }
+            composable("detail/{productId}") { backStackEntry ->
+                val productId = backStackEntry.arguments?.getString("productId")?.toIntOrNull() ?: 0
+                DetailScreen(
+                    productId = productId,
+                    viewModel = viewModel,
+                    onBackClick = { navController.popBackStack() }
                 )
             }
         }

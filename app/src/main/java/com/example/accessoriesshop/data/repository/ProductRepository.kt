@@ -19,7 +19,8 @@ class ProductRepository(private val context: Context) {
                 id = dto.id,
                 title = dto.title,
                 price = dto.price,
-                imageUrl = dto.imageUrl
+                imageUrl = dto.imageUrl,
+                description = dto.description
             )
         }
     }
